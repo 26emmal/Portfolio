@@ -416,7 +416,7 @@ function drawFlourish() {
   o.setTransform(1 / DOT_GAP, 0, 0, 1 / DOT_GAP, -vl / DOT_GAP, -vt / DOT_GAP);
   o.fillStyle = o.strokeStyle = "#fff";
   VINES.forEach((v, i) => vine(o, { ...v, x: edge[v.ax] + (v.ax === "right" ? -v.x : v.x),
-                                     y: edge[v.ay] + v.y }, 2, seeded(101 + i * 17)));   // each vine has its own randomness
+                                     y: edge[v.ay] + v.y }, 2, seeded(101 + i * 17)));   
   dotArc(o, vl + 70, vt + 330, 58, 110, 250, 11, 6, 2.5);          // dotted trail, left edge
 
   // 2) turn each pixel into a dot
