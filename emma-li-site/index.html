@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emma Li — Portfolio</title>
+
+  <!-- Fonts (Google Fonts). Inter = all UI text, Montserrat = the big EMMA LI title -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--
+  ============================================================
+  HOW THIS SITE IS ORGANIZED
+  ------------------------------------------------------------
+  index.html  -> page structure (you rarely need to edit this)
+  styles.css  -> all the looks (colors are at the very top)
+  script.js   -> ALL YOUR CONTENT lives at the top of this file:
+                 titles, blurbs, descriptions and file paths.
+
+  Put your files here (names must match what script.js says):
+    assets/videos/   -> video1.mp4, video2.mp4
+    assets/posters/  -> video1-poster.jpg, video2-poster.jpg
+                        (the still frame shown before you press play)
+    assets/thumbs/   -> video1-thumb.jpg, video2-thumb.jpg,
+                        other-work-thumb.jpg (tiny menu thumbnails)
+    assets/artwork/  -> book-cover.jpg, movie-poster.jpg, tshirt.jpg
+
+  Until a file exists, a gray box shows the exact path it expects.
+
+  Handy links for screenshots (add to the end of the URL):
+    #video-1   #video-2   #other-work   #other-work/1  (spotlight)
+  ============================================================
+-->
+
+<div class="viewport">
+  <!-- The whole design is built on a fixed 1440 × 900 "artboard"
+       that scales to fit any window (like a slide). -->
+  <div class="stage" id="stage">
+
+    <!-- Pink dot-matrix flourishes (drawn by script.js) -->
+    <canvas id="flourish" class="flourish" aria-hidden="true"></canvas>
+
+    <!-- ===== Title ===== -->
+    <header class="title-wrap">
+      <h1 class="title">EMMA LI
+        <!-- little pink "glitch pixels" — move/add/remove freely -->
+        <span class="pixel" style="left:-2.2%; top:2%;  width:12px; height:12px;"></span>
+        <span class="pixel" style="left:2.6%;  top:44%; width:7px;  height:7px;"></span>
+        <span class="pixel" style="left:55.5%; top:-4%; width:7px;  height:7px;"></span>
+        <span class="pixel" style="left:56.8%; top:6%;  width:5px;  height:5px;"></span>
+        <span class="pixel" style="left:48.5%; top:88%; width:8px;  height:8px;"></span>
+        <span class="pixel" style="left:72%;   top:94%; width:6px;  height:6px;"></span>
+        <span class="pixel" style="left:94%;   top:-2%; width:5px;  height:5px;"></span>
+      </h1>
+    </header>
+
+    <!-- ===== The sideways iPod ===== -->
+    <main class="device">
+
+      <!-- LEFT: menu screen + click wheel -->
+      <div class="device-left">
+        <div class="screen menu-screen">
+          <div class="menu-status">
+            <span>Now playing</span>
+            <span class="battery" aria-hidden="true"></span>
+          </div>
+          <!-- Rows are generated from script.js (VIDEOS + OTHER_WORK) -->
+          <ul class="menu" id="menu" role="listbox" aria-label="Projects"></ul>
+        </div>
+
+        <div class="wheel-wrap">
+          <div class="wheel" id="wheel">
+            <button class="wheel-btn wheel-menu" data-action="menu">MENU</button>
+            <button class="wheel-btn wheel-prev" data-action="prev" aria-label="Previous">
+              <svg viewBox="0 0 24 40"><polyline points="20,3 4,20 20,37"/></svg>
+            </button>
+            <button class="wheel-btn wheel-next" data-action="next" aria-label="Next">
+              <svg viewBox="0 0 24 40"><polyline points="4,3 20,20 4,37"/></svg>
+            </button>
+            <button class="wheel-btn wheel-play" data-action="playpause" aria-label="Play or pause">
+              <svg viewBox="0 0 40 20"><polygon points="2,3 14,10 2,17"/><rect x="21" y="3" width="4" height="14"/><rect x="29" y="3" width="4" height="14"/></svg>
+            </button>
+            <button class="wheel-center" data-action="select" aria-label="Select"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: the big screen (3 views swap in and out) -->
+      <section class="screen main-screen">
+
+        <!-- VIEW 1: video player (used by Video 1 AND Video 2) -->
+        <div class="view view-video" id="view-video">
+          <div class="video-frame" id="video-frame">
+            <!-- gray placeholder, hidden automatically once your poster/video loads -->
+            <div class="ph video-ph" id="video-ph"></div>
+            <!-- video source is set in script.js -> VIDEOS -->
+            <video id="video" playsinline preload="metadata"></video>
+            <button class="play-overlay" id="play-overlay" aria-label="Play">
+              <svg viewBox="0 0 40 40"><polygon points="14,10 30,20 14,30"/></svg>
+            </button>
+          </div>
+
+          <div class="progress-row">
+            <span id="t-cur">00:00</span>
+            <div class="progress" id="progress"><div class="progress-fill" id="progress-fill"></div></div>
+            <span id="t-dur">0:00</span>
+          </div>
+
+          <div class="video-info">
+            <h2 id="video-title">Video title</h2>
+            <p id="video-blurb">short blurb</p>
+          </div>
+        </div>
+
+        <!-- VIEW 2: Other work — Cover Flow -->
+        <div class="view view-cover" id="view-cover">
+          <div class="coverflow" id="coverflow"></div>
+          <div class="cover-caption" id="cover-caption">
+            <div class="cap-eyebrow" id="cap-assignment">Assignment</div>
+            <div class="cap-title" id="cap-title">Artwork title</div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: Spotlight (opens when you click the center artwork) -->
+        <div class="view view-spot" id="view-spot">
+          <button class="back" id="back">
+            <svg viewBox="0 0 24 40"><polyline points="20,3 4,20 20,37"/></svg>
+            back
+          </button>
+          <div class="spot-body">
+            <div class="spot-art" id="spot-art"></div>
+            <div class="spot-text">
+              <div>
+                <div class="spot-assignment" id="spot-assignment"></div>
+                <div class="spot-title" id="spot-title"></div>
+                <div class="spot-date" id="spot-date"></div>
+              </div>
+              <p class="spot-desc" id="spot-desc"></p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

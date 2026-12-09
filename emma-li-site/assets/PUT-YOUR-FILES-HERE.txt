@@ -1,0 +1,7 @@
+Drop your files into these folders using EXACTLY these names
+(or change the paths at the top of script.js to match yours):
+
+videos/   video1.mp4, video2.mp4
+posters/  video1-poster.jpg, video2-poster.jpg   (16:9 still shown before play)
+thumbs/   video1-thumb.jpg, video2-thumb.jpg, other-work-thumb.jpg   (tiny menu thumbnails, ~330x200)
+artwork/  book-cover.jpg, movie-poster.jpg (2:3, like the Severance poster), tshirt.jpg
