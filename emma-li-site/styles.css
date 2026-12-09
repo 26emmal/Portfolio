@@ -9,12 +9,33 @@
   --cyan-soft: rgba(94, 230, 245, 0.42);
 
   --menu-bg: #1c1d23;
-  --screen-bg: #060608;
+  --screen-bg: #030304;
   --text: #f2f2f5;
   --text-dim: #9a9aa4;
 
   --ui-font: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* ---------- TITLE FONT — keep ONE block active, comment out the others ---------- */
+
+  /* Option A: Doto (dot-matrix, matches the LED flourishes) */
+  /* --title-font: 'Doto', monospace;
+  --title-size: 136px;
+  --title-weight: 900;
+  --title-spacing: -0.04em; */
+
+  /* Option B: Handjet (pixel/LED display)*/
+  --title-font: 'Handjet', monospace;
+  --title-size: 150px;
+  --title-weight: 700;
+  --title-spacing: 0.06em;
+  
+
+  /* Option C: Montserrat (the original clean, bold sans)
   --title-font: 'Montserrat', 'Arial Black', sans-serif;
+  --title-size: 118px;
+  --title-weight: 900;
+  --title-spacing: 0.035em;
+  */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,8 +68,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .title {
   position: relative;
-  font-family: var(--title-font); font-weight: 900;
-  font-size: 118px; line-height: 1; letter-spacing: 0.035em;
+  font-family: var(--title-font); font-weight: var(--title-weight);
+  font-size: var(--title-size); line-height: 1; letter-spacing: var(--title-spacing); word-spacing: -0.25em;
   color: var(--cyan);
   text-shadow:
     0 0 10px rgba(94, 230, 245, 0.55),
@@ -72,10 +93,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border-radius: 46px;
   z-index: 1;
   background:
-    /* faint brushed texture */
-    repeating-linear-gradient(90deg, rgba(255,255,255,0.014) 0 1px, transparent 1px 3px),
-    /* base: black, slightly lighter at the top */
-    linear-gradient(180deg, #1b1d23 0%, #0c0d11 38%, #050506 100%);
+    /* brushed-metal grain */
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 2px, rgba(0,0,0,0.12) 2px 3px),
+    /* soft light sweeps across the metal (left + right) */
+    linear-gradient(100deg, transparent 8%, rgba(255,255,255,0.05) 18%, transparent 30%,
+                            transparent 50%, rgba(190,240,255,0.16) 66%, rgba(255,255,255,0.05) 76%, transparent 90%),
+    /* base: dark gunmetal, lighter at the top and with a lit bottom edge */
+    linear-gradient(180deg, #3b3f47 0%, #262930 22%, #17191e 55%, #0f1013 82%, #22252b 100%);
   box-shadow:
     0 0 0 2px var(--cyan),                       /* outer rim */
     0 0 18px rgba(94, 230, 245, 0.5),            /* glow */
@@ -109,8 +133,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border-radius: 20px; overflow: hidden;
   background: var(--screen-bg);
   box-shadow:
-    0 -1px 0 rgba(0, 0, 0, 0.9),
-    0 1px 0 rgba(255, 255, 255, 0.10);
+    0 0 0 1px rgba(0, 0, 0, 0.95),             /* dark seam where glass meets metal */
+    0 0 0 3px rgba(255, 255, 255, 0.05),        /* beveled metal lip */
+    0 -2px 0 2px rgba(0, 0, 0, 0.55),           /* shadow on the upper lip */
+    0 2px 0 2px rgba(255, 255, 255, 0.10);      /* light catching the lower lip */
 }
 /* subtle darker inner edge + glass reflection, drawn ON TOP of content */
 .screen::after {
