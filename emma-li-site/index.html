@@ -20,16 +20,17 @@
   ------------------------------------------------------------
   index.html  -> page structure (you rarely need to edit this)
   styles.css  -> all the looks (colors are at the very top)
-  script.js   -> ALL YOUR CONTENT lives at the top of this file:
+  content.js  -> ALL YOUR CONTENT lives in this file:
                  titles, blurbs, descriptions and file paths.
+  script.js   -> how it all works (no need to edit)
 
-  Put your files here (names must match what script.js says):
-    assets/videos/   -> video1.mp4, video2.mp4
+  Put your files here (names must match what content.js says):
+    assets/videos/   -> audiovispoem.mp4, titleseq.mp4
     assets/posters/  -> video1-poster.jpg, video2-poster.jpg
                         (the still frame shown before you press play)
     assets/thumbs/   -> video1-thumb.jpg, video2-thumb.jpg,
                         other-work-thumb.jpg (tiny menu thumbnails)
-    assets/artwork/  -> book-cover.jpg, movie-poster.jpg, tshirt.jpg
+    assets/artwork/  -> gatsby.png, severance.jpg, tshirt.jpg
 
   Until a file exists, a gray box shows the exact path it expects.
 
@@ -39,12 +40,12 @@
 -->
 
 <div class="viewport">
+  <!-- Pink dot-matrix flourishes (drawn by script.js) — fills the whole window -->
+  <canvas id="flourish" class="flourish" aria-hidden="true"></canvas>
+
   <!-- The whole design is built on a fixed 1440 × 900 "artboard"
        that scales to fit any window (like a slide). -->
   <div class="stage" id="stage">
-
-    <!-- Pink dot-matrix flourishes (drawn by script.js) -->
-    <canvas id="flourish" class="flourish" aria-hidden="true"></canvas>
 
     <!-- ===== Title ===== -->
     <header class="title-wrap">
@@ -61,7 +62,7 @@
             <span>Now playing</span>
             <span class="battery" aria-hidden="true"></span>
           </div>
-          <!-- Rows are generated from script.js (VIDEOS + OTHER_WORK) -->
+          <!-- Rows are generated from content.js (VIDEOS + OTHER_WORK) -->
           <ul class="menu" id="menu" role="listbox" aria-label="Projects"></ul>
         </div>
 
@@ -90,8 +91,10 @@
           <div class="video-frame" id="video-frame">
             <!-- gray placeholder, hidden automatically once your poster/video loads -->
             <div class="ph video-ph" id="video-ph"></div>
-            <!-- video source is set in script.js -> VIDEOS -->
+            <!-- video source is set in content.js -> VIDEOS -->
             <video id="video" playsinline preload="metadata"></video>
+            <!-- shows only if the video file fails to load -->
+            <div class="video-error" id="video-error"></div>
             <button class="play-overlay" id="play-overlay" aria-label="Play">
               <svg viewBox="0 0 40 40"><polygon points="14,10 30,20 14,30"/></svg>
             </button>
@@ -142,6 +145,7 @@
   </div>
 </div>
 
-<script src="script.js"></script>
+<script src="content.js"></script>  <!-- your titles, text + file paths -->
+<script src="script.js"></script>   <!-- how everything works -->
 </body>
 </html>

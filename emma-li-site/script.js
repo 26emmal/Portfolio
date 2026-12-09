@@ -1,76 +1,6 @@
 /* ============================================================
-   ★★★  YOUR CONTENT — EDIT THIS SECTION  ★★★
-   ------------------------------------------------------------
-   Every file path below points inside the "assets" folder.
-   Drop your files in with EXACTLY these names (or change the
-   names here to match yours). Until a file exists, the site
-   shows a gray box with the path it's looking for.
+   script.js — the machinery. Your text + file paths are in content.js
    ============================================================ */
-
-/* ---------- Video 1 + Video 2 (both use the same player screen) ---------- */
-const VIDEOS = [
-  {
-    menuLabel: "Video 1 title",                                  // text in the iPod menu
-    title:     "Video 1 title",                                  // big title under the player
-    blurb:     "short blurb about the project · tools · runtime",
-    video:     "assets/videos/video1.mp4",          // ← YOUR VIDEO (.mp4, H.264 works everywhere)
-    poster:    "assets/posters/video1-poster.jpg",  // ← still frame shown before play (16:9, ~1920×1080)
-    thumb:     "assets/thumbs/video1-thumb.jpg",    // ← tiny menu thumbnail (crop tight! ~330×200)
-  },
-  {
-    menuLabel: "Video 2 title",
-    title:     "Video 2 title",
-    blurb:     "short blurb about the project · tools · runtime",
-    video:     "assets/videos/video2.mp4",          // ← YOUR VIDEO
-    poster:    "assets/posters/video2-poster.jpg",  // ← still frame
-    thumb:     "assets/thumbs/video2-thumb.jpg",    // ← tiny menu thumbnail
-  },
-];
-
-/* ---------- "Other work" menu row ---------- */
-const OTHER_WORK = {
-  menuLabel: "Other work",
-  thumb:     "assets/thumbs/other-work-thumb.jpg",  // ← tiny menu thumbnail
-};
-
-/* ---------- Other work: the Cover Flow pieces ----------
-   aspect = width / height of your image, written as "w/h".
-   Book cover + movie poster ≈ 2/3 (same as the Severance poster).
-   Change the T-shirt aspect to match your file (e.g. "1/1" for square).
-   Add more objects to this list and Cover Flow grows automatically. */
-const ARTWORK = [
-  {
-    image:       "assets/artwork/book-cover.jpg",   // ← YOUR BOOK COVER
-    aspect:      "2/3",
-    assignment:  "Assignment",
-    title:       "Artwork title",
-    date:        "month 2026",
-    description: "description blah blah description description blah blah description description blah blah description description blah blah description.",
-  },
-  {
-    image:       "assets/artwork/movie-poster.jpg", // ← YOUR MOVIE POSTER
-    aspect:      "2/3",
-    assignment:  "Assignment",
-    title:       "Artwork title",
-    date:        "month 2026",
-    description: "description blah blah description description blah blah description description blah blah description description blah blah description.",
-  },
-  {
-    image:       "assets/artwork/tshirt.jpg",       // ← YOUR T-SHIRT DESIGN / MOCKUP
-    aspect:      "4/5",
-    assignment:  "Assignment",
-    title:       "Artwork title",
-    date:        "month 2026",
-    description: "description blah blah description description blah blah description description blah blah description description blah blah description.",
-  },
-];
-
-/* Which artwork sits in the middle when Other work opens (0 = first) */
-const COVER_START = 1;
-
-/* Faint "unlit LED" grid over the black background. true / false */
-const SHOW_LED_GRID = true;
-
 /* ============================================================
    Everything below is the machinery — no need to edit.
    ============================================================ */
@@ -120,60 +50,96 @@ const rows = menuItems.map((item, i) => {
 });
 
 /* ---------- Video player ---------- */
-const video = $("#video"), frame = $("#video-frame"), videoPh = $("#video-ph");
-const fill = $("#progress-fill"), tCur = $("#t-cur"), tDur = $("#t-dur");
-let loadedVideo = -1;
+const video = $("#video"), frame = $("#video-frame"), videoPh = $("#video-ph"), videoErr = $("#video-error");
+const bar = $("#progress"), fill = $("#progress-fill"), tCur = $("#t-cur"), tDur = $("#t-dur");
+let loadedVideo = -1, scrubbing = false;
 
-const fmt = (s, pad) => {
-  if (!isFinite(s)) s = 0;
-  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
-  return (pad ? String(m).padStart(2, "0") : m) + ":" + String(sec).padStart(2, "0");
+// both times use the same 00:00 format
+const fmt = (s) => {
+  if (!isFinite(s) || s < 0) s = 0;
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 };
+const setProgress = (ratio) => { fill.style.width = Math.max(0, Math.min(1, ratio)) * 100 + "%"; };
 
 function loadVideo(i) {
   if (loadedVideo === i) return;
   loadedVideo = i;
   const v = VIDEOS[i];
   video.pause();
-  frame.classList.remove("playing");
-  video.removeAttribute("poster");
-  videoPh.classList.remove("hidden", "missing");
+  frame.classList.remove("playing", "error");
+  videoPh.classList.remove("hidden");
   videoPh.classList.add("missing");
   videoPh.dataset.label = `Add your video:\n${v.video}\n\nand its poster frame:\n${v.poster}`;
   $("#video-title").textContent = v.title;
   $("#video-blurb").textContent = v.blurb;
-  fill.style.width = "0%";
-  tCur.textContent = fmt(0, true);
+  setProgress(0);
+  tCur.textContent = fmt(0);
   tDur.textContent = fmt(0);
 
-  const p = new Image();                            // show poster as soon as it exists
-  p.onload = () => { if (loadedVideo === i) { video.poster = v.poster; videoPh.classList.add("hidden"); } };
+  // The poster stays on screen until you press play.
+  video.poster = v.poster;
+  const p = new Image();
+  p.onload = () => { if (loadedVideo === i) videoPh.classList.add("hidden"); };
   p.src = v.poster;
 
-  video.src = v.video + "#t=0.1";                   // #t=0.1 = show first frame if no poster
+  video.src = v.video;
   video.load();
 }
-video.addEventListener("loadeddata", () => videoPh.classList.add("hidden"));
+
 video.addEventListener("loadedmetadata", () => { tDur.textContent = fmt(video.duration); });
+video.addEventListener("loadeddata", () => videoPh.classList.add("hidden"));
+video.addEventListener("durationchange", () => { if (isFinite(video.duration)) tDur.textContent = fmt(video.duration); });
 video.addEventListener("timeupdate", () => {
-  tCur.textContent = fmt(video.currentTime, true);
-  fill.style.width = (video.duration ? (video.currentTime / video.duration) * 100 : 0) + "%";
+  if (scrubbing) return;
+  tCur.textContent = fmt(video.currentTime);
+  setProgress(video.duration ? video.currentTime / video.duration : 0);
 });
 video.addEventListener("play",  () => frame.classList.add("playing"));
 video.addEventListener("pause", () => frame.classList.remove("playing"));
 video.addEventListener("ended", () => frame.classList.remove("playing"));
 
+// If the video file can't load, say so on screen (and in the browser console)
+function showVideoError() {
+  const v = VIDEOS[loadedVideo];
+  if (!v) return;
+  frame.classList.add("error");
+  videoErr.textContent =
+    `This video couldn't load:\n${v.video}\n\n` +
+    `Check that the file name matches EXACTLY (capital letters count, and .mp4 vs .MP4 vs .mov), ` +
+    `that it's an H.264 .mp4, and that it actually uploaded (GitHub's website upload limit is 25 MB per file).`;
+  console.warn("Video failed to load:", v.video, video.error);
+}
+video.addEventListener("error", showVideoError);
+
 function togglePlay() {
   if (state.menu >= VIDEOS.length) return;
-  if (video.paused) video.play().catch(() => {}); else video.pause();
+  if (video.paused) video.play().catch(() => { if (video.error) showVideoError(); });
+  else video.pause();
 }
 $("#play-overlay").addEventListener("click", togglePlay);
 video.addEventListener("click", togglePlay);
-$("#progress").addEventListener("click", (e) => {
+
+// Scrubbing: click OR drag anywhere on the bar
+function scrubTo(clientX) {
+  const r = bar.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+  setProgress(ratio);
+  if (video.duration) {
+    video.currentTime = ratio * video.duration;
+    tCur.textContent = fmt(ratio * video.duration);
+  }
+}
+bar.addEventListener("pointerdown", (e) => {
   if (!video.duration) return;
-  const r = e.currentTarget.getBoundingClientRect();
-  video.currentTime = ((e.clientX - r.left) / r.width) * video.duration;
+  scrubbing = true;
+  bar.classList.add("scrubbing");
+  bar.setPointerCapture(e.pointerId);
+  scrubTo(e.clientX);
 });
+bar.addEventListener("pointermove", (e) => { if (scrubbing) scrubTo(e.clientX); });
+const endScrub = () => { scrubbing = false; bar.classList.remove("scrubbing"); };
+bar.addEventListener("pointerup", endScrub);
+bar.addEventListener("pointercancel", endScrub);
 
 /* ---------- Cover Flow ---------- */
 const CARD_H = 420;                                 // height of every card (px on the artboard)
@@ -266,12 +232,13 @@ function act(action) {
     case "prev":
     case "next": {
       const dir = action === "next" ? 1 : -1;
-      if (inOther) state.cover = Math.max(0, Math.min(ARTWORK.length - 1, state.cover + dir));
-      else state.menu = Math.max(0, Math.min(NUM_ITEMS - 1, state.menu + dir));
+      const wrap = (n, len) => (n + len) % len;        // loops around at the ends
+      if (inOther) state.cover = wrap(state.cover + dir, ARTWORK.length);
+      else state.menu = wrap(state.menu + dir, NUM_ITEMS);
       break;
     }
-    case "up":   state.menu = Math.max(0, state.menu - 1); state.spot = false; break;
-    case "down": state.menu = Math.min(NUM_ITEMS - 1, state.menu + 1); state.spot = false; break;
+    case "up":   state.menu = (state.menu - 1 + NUM_ITEMS) % NUM_ITEMS; state.spot = false; break;
+    case "down": state.menu = (state.menu + 1) % NUM_ITEMS; state.spot = false; break;
     case "select":
       if (inOther) { if (!state.spot) state.spot = true; } else togglePlay();
       break;
@@ -319,7 +286,7 @@ window.addEventListener("hashchange", () => { readHash(); render(false); });
    then every pixel of it becomes one LED dot: thick stems = big
    bright dots, thin tips = small dots, edges = dim "half-lit" dots.
    ============================================================ */
-const DOT_GAP = 6;                 // distance between dots (bigger = chunkier LEDs)
+const DOT_GAP = 4.5;                 // distance between dots (bigger = chunkier LEDs)
 const DOT_COLOR = "255, 74, 176";  // pink (r, g, b)
 
 function seeded(seed) {
@@ -345,7 +312,11 @@ function vine(c, o, depth, R) {
   const pts = [];
   for (let i = 0; i < o.steps; i++) {
     pts.push({ x, y, h });
-    h += k; k *= o.g;                                 // curve tightens → spiral
+    // a gentle S-sway on top of the base curve keeps stems from looking stiff
+    const sway = o.wave ? o.wave * Math.sin((2 * Math.PI * i) / o.period + (o.phase || 0)) : 0;
+    h += k + sway;
+    if (o.run && i < o.run) { if (i === o.run - 1) k = o.kc; }   // gentle stretch, then start the curl
+    else k *= o.g;                                                 // curve tightens → spiral
     if (Math.abs(o.step / (k || 1e-6)) < o.minR) break;
     x += Math.cos(h) * o.step; y += Math.sin(h) * o.step;
   }
@@ -358,6 +329,15 @@ function vine(c, o, depth, R) {
   const tip = pts[pts.length - 1];
   c.beginPath(); c.arc(tip.x, tip.y, Math.max(2.5, tip.w * 1.6), 0, Math.PI * 2); c.fill();
 
+  // pink sparkle particles drifting off the vine
+  if (o.particles) {
+    for (let n = 0; n < o.particles; n++) {
+      const p = pts[Math.floor(pts.length * (0.35 + R() * 0.6))];
+      const off = 14 + R() * 70, dir = p.h + (o.pSide || 1) * Math.PI / 2 + (R() - 0.5) * 0.9;
+      c.beginPath(); c.arc(p.x + Math.cos(dir) * off, p.y + Math.sin(dir) * off, 1.6 + R() * 2.6, 0, Math.PI * 2); c.fill();
+    }
+  }
+
   if (depth <= 0) return;
   let side = o.side || 1;
   for (let i = o.bStart; i < pts.length * 0.82; i += o.bEvery + Math.floor(R() * o.bJit)) {
@@ -366,101 +346,106 @@ function vine(c, o, depth, R) {
       leaf(c, p.x, p.y, p.h + sg * (0.6 + R() * 0.5), o.leaf * (0.75 + R() * 0.5));
     } else {
       vine(c, {                                       // a side tendril that curls up
-        x: p.x, y: p.y, h: p.h + sg * (0.45 + R() * 0.35),
-        k0: sg * (0.012 + R() * 0.008), g: 1.05 + R() * 0.025,
-        step: 4, steps: 160, w0: Math.min(p.w * 0.62, 8), w1: 3.6, minR: 8,
+        x: p.x, y: p.y, h: p.h + sg * (0.35 + R() * 0.35),
+        k0: -sg * 0.006, run: 8 + Math.floor(R() * 10), kc: sg * (0.02 + R() * 0.014), g: 1.045 + R() * 0.02,
+        step: 4, steps: 200, w0: Math.min(p.w * 0.7, 6), w1: 2.6, minR: 7,
         bStart: 9, bEvery: 16, bJit: 6, leafChance: 1, leaf: o.leaf * 0.8, side: -sg,
       }, depth - 1, R);
     }
   }
 }
 
-function dotTrail(c, x0, y0, x1, y1, n, r0, r1) {
+function dotArc(c, cx, cy, r, a0, a1, n, d0, d1) {      // a curved trail of shrinking dots
   for (let i = 0; i < n; i++) {
-    const t = i / (n - 1);
-    c.beginPath(); c.arc(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r0 + (r1 - r0) * t, 0, Math.PI * 2); c.fill();
+    const t = i / (n - 1), ang = (a0 + (a1 - a0) * t) * Math.PI / 180;
+    c.beginPath(); c.arc(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, d0 + (d1 - d0) * t, 0, Math.PI * 2); c.fill();
   }
 }
 
-/* main vines — positions are on the 1440×900 artboard */
+/* The vines. Each one is pinned to a window edge so it always starts
+   OFF-screen, however wide or tall the browser is:
+     ax: "left" | "right"  → x is measured from that edge
+     ay: "top"  | "bottom" → y is measured from that edge
+   h = starting direction (radians), k0/g = how the curve tightens into a curl. */
 const VINES = [
-  // top-left: big sweep up from the left edge, curling in beside the title
-  { x: -30, y: 232, h: -0.82, k0: 0.0034, g: 1.036, steps: 200, step: 5, w0: 17, w1: 7, minR: 16,
-    bStart: 10, bEvery: 17, bJit: 6, leafChance: 0.45, leaf: 44, side: -1 },
-  // top-left, second smaller stem along the very top
-  { x: 120, y: -30, h: 0.35, k0: -0.004, g: 1.05, steps: 200, step: 5, w0: 10, w1: 5, minR: 12,
-    bStart: 8, bEvery: 15, bJit: 5, leafChance: 0.5, leaf: 34, side: 1 },
-  // top-right: mirror sweep from the right edge
-  { x: 1470, y: 232, h: Math.PI + 0.82, k0: -0.0034, g: 1.036, steps: 200, step: 5, w0: 17, w1: 7, minR: 16,
-    bStart: 10, bEvery: 17, bJit: 6, leafChance: 0.45, leaf: 44, side: 1 },
-  // top-right, second stem along the very top
-  { x: 1320, y: -30, h: Math.PI - 0.35, k0: 0.004, g: 1.05, steps: 200, step: 5, w0: 10, w1: 5, minR: 12,
-    bStart: 8, bEvery: 15, bJit: 5, leafChance: 0.5, leaf: 34, side: -1 },
-  // left edge: climbs up beside the iPod
-  { x: -6, y: 930, h: -1.52, k0: 0.0015, g: 1.012, steps: 150, step: 5, w0: 13, w1: 6, minR: 14,
-    bStart: 8, bEvery: 16, bJit: 5, leafChance: 0.35, leaf: 36, side: -1 },
-  // right edge: climbs up the right side
-  { x: 1446, y: 930, h: -1.62, k0: -0.0015, g: 1.012, steps: 150, step: 5, w0: 13, w1: 6, minR: 14,
-    bStart: 8, bEvery: 16, bJit: 5, leafChance: 0.35, leaf: 36, side: 1 },
-  // bottom-left: low curl peeking under the iPod
-  { x: -20, y: 905, h: -0.12, k0: -0.002, g: 1.04, steps: 160, step: 5, w0: 12, w1: 5, minR: 12,
-    bStart: 8, bEvery: 14, bJit: 5, leafChance: 0.5, leaf: 30, side: 1 },
+  // LEFT (the heavy side, like the reference) — swaying stem up the left edge that scrolls over at the top
+  { ax: "left", x: 40, ay: "bottom", y: 40, h: -1.78, k0: 0, wave: 0.02, period: 120, phase: 0.6,
+    run: 150, kc: 0.016, g: 1.045, steps: 320, step: 5,
+    w0: 11, w1: 3.0, minR: 14, bStart: 12, bEvery: 15, bJit: 6, leafChance: 0.45, leaf: 39, side: 1 },
+  // LEFT — S-curved arm over the top-left corner, ending in a big scroll beside the title
+  { ax: "left", x: -20, ay: "top", y: 150, h: -0.36, k0: 0, wave: 0.01, period: 110, phase: 1.57,
+    run: 62, kc: 0.022, g: 1.045, steps: 300, step: 5,
+    w0: 9, w1: 3.0, minR: 12, bStart: 8, bEvery: 14, bJit: 5, leafChance: 0.4, leaf: 36, side: -1, particles: 10, pSide: -1 },
+  // LEFT — tendril hanging from the top edge
+  { ax: "left", x: 180, ay: "top", y: -20, h: 1.8, k0: 0, wave: 0.03, period: 70, phase: 0,
+    run: 18, kc: -0.02, g: 1.05, steps: 160, step: 4,
+    w0: 6, w1: 2.5, minR: 9, bStart: 8, bEvery: 22, bJit: 6, leafChance: 1, leaf: 27, side: 1 },
+  // LEFT — low swirl from the bottom corner
+  { ax: "left", x: -10, ay: "bottom", y: -10, h: -0.45, k0: 0, wave: 0.02, period: 90, phase: 0,
+    run: 40, kc: -0.02, g: 1.045, steps: 220, step: 5,
+    w0: 9, w1: 3.0, minR: 12, bStart: 8, bEvery: 16, bJit: 6, leafChance: 0.5, leaf: 32, side: -1 },
+
+  // RIGHT (lighter) — long stem sweeping down-left from the top corner, scrolling up at its tip, sparkles trailing below
+  { ax: "right", x: 20, ay: "top", y: 70, h: Math.PI - 0.32, k0: 0, wave: 0.014, period: 120, phase: 0,
+    run: 74, kc: 0.02, g: 1.045, steps: 300, step: 5,
+    w0: 9, w1: 3.0, minR: 12, bStart: 8, bEvery: 14, bJit: 5, leafChance: 0.55, leaf: 34, side: 1, particles: 26, pSide: -1 },
+  // RIGHT — second stem curling up from the right edge
+  { ax: "right", x: 20, ay: "top", y: 330, h: Math.PI + 1.15, k0: 0, wave: 0.02, period: 100, phase: 2,
+    run: 40, kc: -0.018, g: 1.045, steps: 260, step: 5,
+    w0: 7, w1: 2.5, minR: 11, bStart: 10, bEvery: 16, bJit: 5, leafChance: 0.6, leaf: 29, side: -1 },
 ];
 
-function drawFlourish(scale) {
+let flourishScale = 1;
+function drawFlourish() {
   const cv = $("#flourish");
-  const dpr = window.devicePixelRatio || 1;
-  cv.width = Math.round(ART_W * scale * dpr);
-  cv.height = Math.round(ART_H * scale * dpr);
-  const g = cv.getContext("2d");
-  g.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  const W = window.innerWidth, H = window.innerHeight, dpr = window.devicePixelRatio || 1;
+  const s = flourishScale;
+  const ox = (W - ART_W * s) / 2, oy = (H - ART_H * s) / 2;      // where the artboard sits
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cv.style.width = W + "px"; cv.style.height = H + "px";
+
+  // the visible window, in artboard units
+  const vl = -ox / s, vt = -oy / s, vr = vl + W / s, vb = vt + H / s;
+  const edge = { left: vl, right: vr, top: vt, bottom: vb };
 
   // 1) draw smooth vines on a tiny canvas (1 pixel = 1 dot)
-  const cols = Math.ceil(ART_W / DOT_GAP), rowsN = Math.ceil(ART_H / DOT_GAP);
+  const cols = Math.ceil((vr - vl) / DOT_GAP), rowsN = Math.ceil((vb - vt) / DOT_GAP);
   const off = document.createElement("canvas");
   off.width = cols; off.height = rowsN;
   const o = off.getContext("2d");
-  o.scale(1 / DOT_GAP, 1 / DOT_GAP);
+  o.setTransform(1 / DOT_GAP, 0, 0, 1 / DOT_GAP, -vl / DOT_GAP, -vt / DOT_GAP);
   o.fillStyle = o.strokeStyle = "#fff";
-  const R = seeded(11);
-  VINES.forEach(v => vine(o, v, 2, R));
-  // (debug) uncomment to see the smooth vines: document.body.appendChild(off);
-  dotTrail(o, 24, 420, 26, 600, 8, 6, 3.5);       // dotted trail, left edge
+  VINES.forEach((v, i) => vine(o, { ...v, x: edge[v.ax] + (v.ax === "right" ? -v.x : v.x),
+                                     y: edge[v.ay] + v.y }, 2, seeded(101 + i * 17)));   // each vine has its own randomness
+  dotArc(o, vl + 70, vt + 330, 58, 110, 250, 11, 6, 2.5);          // dotted trail, left edge
 
   // 2) turn each pixel into a dot
   const data = o.getImageData(0, 0, cols, rowsN).data;
-  const bright = new Path2D(), dim = new Path2D(), off_ = new Path2D();
+  const bright = new Path2D(), dim = new Path2D(), unlit = new Path2D();
   for (let r = 0; r < rowsN; r++) {
     for (let c = 0; c < cols; c++) {
       const a = data[(r * cols + c) * 4 + 3] / 255;
-      const x = c * DOT_GAP + DOT_GAP / 2, y = r * DOT_GAP + DOT_GAP / 2;
+      const x = vl + c * DOT_GAP + DOT_GAP / 2, y = vt + r * DOT_GAP + DOT_GAP / 2;
       if (a > 0.22) { const rad = DOT_GAP * (0.2 + 0.22 * a); bright.moveTo(x + rad, y); bright.arc(x, y, rad, 0, Math.PI * 2); }
-      else if (a > 0.04) { dim.moveTo(x + DOT_GAP * 0.18, y); dim.arc(x, y, DOT_GAP * 0.18, 0, Math.PI * 2); }
-      else if (SHOW_LED_GRID) { off_.moveTo(x + 0.9, y); off_.arc(x, y, 0.9, 0, Math.PI * 2); }
+      else if (a > 0.04) { const rad = DOT_GAP * 0.18; dim.moveTo(x + rad, y); dim.arc(x, y, rad, 0, Math.PI * 2); }
+      else if (SHOW_LED_GRID) { const rad = DOT_GAP * 0.14; unlit.moveTo(x + rad, y); unlit.arc(x, y, rad, 0, Math.PI * 2); }
     }
   }
-  g.fillStyle = "rgba(255,255,255,0.035)"; g.fill(off_);
+  const g = cv.getContext("2d");
+  g.setTransform(s * dpr, 0, 0, s * dpr, ox * dpr, oy * dpr);
+  g.fillStyle = "rgba(255,255,255,0.03)"; g.fill(unlit);
   g.fillStyle = `rgba(${DOT_COLOR}, 0.38)`; g.fill(dim);
   g.fillStyle = `rgb(${DOT_COLOR})`; g.fill(bright);
-
-  // 3) a few white twinkles
-  const S = seeded(5);
-  g.fillStyle = "rgba(255,255,255,0.85)";
-  [[1180, 60, 220, 110], [40, 120, 220, 160], [1340, 250, 90, 300]].forEach(([x0, y0, w, h]) => {
-    for (let i = 0; i < 10; i++) {
-      const x = x0 + S() * w, y = y0 + S() * h, rr = 0.6 + S() * 1.1;
-      g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill();
-    }
-  });
 }
 
 /* ---------- Scale the artboard to the window ---------- */
 let resizeTimer;
 function fit() {
   const s = Math.min(window.innerWidth / ART_W, window.innerHeight / ART_H);
+  flourishScale = s;
   $("#stage").style.transform = `translate(-50%, -50%) scale(${s})`;
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => drawFlourish(s), 60);
+  resizeTimer = setTimeout(drawFlourish, 60);
 }
 window.addEventListener("resize", fit);
 

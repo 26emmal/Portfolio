@@ -18,23 +18,26 @@
   /* ---------- TITLE FONT — keep ONE block active, comment out the others ---------- */
 
   /* Option A: Doto (dot-matrix, matches the LED flourishes) */
-  /* --title-font: 'Doto', monospace;
+  --title-font: 'Doto', monospace;
   --title-size: 136px;
   --title-weight: 900;
-  --title-spacing: -0.04em; */
+  --title-spacing: -0.04em;
+  --title-word: -0.25em;   /* space between EMMA and LI */
 
-  /* Option B: Handjet (pixel/LED display)*/
+  /* Option B: Handjet (pixel/LED display)
   --title-font: 'Handjet', monospace;
   --title-size: 150px;
   --title-weight: 700;
   --title-spacing: 0.06em;
-  
+  --title-word: 0.1em;
+  */
 
   /* Option C: Montserrat (the original clean, bold sans)
   --title-font: 'Montserrat', 'Arial Black', sans-serif;
   --title-size: 118px;
   --title-weight: 900;
   --title-spacing: 0.035em;
+  --title-word: 0em;
   */
 }
 
@@ -54,10 +57,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- Dot-matrix flourish layer ---------- */
 .flourish {
-  position: absolute; inset: 0;
-  width: 1440px; height: 900px;
+  position: fixed; left: 0; top: 0;     /* covers the whole window, edge to edge */
   pointer-events: none;
-  filter: drop-shadow(0 0 3px rgba(255, 80, 180, 0.55));
+  filter:
+    drop-shadow(0 0 3px rgba(255, 80, 180, 0.75))
+    drop-shadow(0 0 12px rgba(255, 60, 170, 0.45));
 }
 
 /* ---------- Title ---------- */
@@ -69,7 +73,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .title {
   position: relative;
   font-family: var(--title-font); font-weight: var(--title-weight);
-  font-size: var(--title-size); line-height: 1; letter-spacing: var(--title-spacing); word-spacing: -0.25em;
+  font-size: var(--title-size); line-height: 1; letter-spacing: var(--title-spacing); word-spacing: var(--title-word);
   color: var(--cyan);
   text-shadow:
     0 0 10px rgba(94, 230, 245, 0.55),
@@ -292,11 +296,33 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: #34343b; cursor: pointer;
   box-shadow: inset 0 1px 2px rgba(0,0,0,0.6);
 }
+.progress::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; bottom: -12px; }  /* bigger click/drag area */
 .progress-fill {
   width: 0; height: 100%; border-radius: inherit;
   background: linear-gradient(90deg, var(--pink-hi), var(--pink));
   box-shadow: 0 0 8px rgba(236, 74, 163, 0.7);
+  position: relative;
 }
+/* scrub knob */
+.progress-fill::after {
+  content: ""; position: absolute; right: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+  border-radius: 50%; background: var(--pink-hi);
+  box-shadow: 0 0 8px rgba(236, 74, 163, 0.9), inset 0 1px 1px rgba(255,255,255,0.6);
+  transform: scale(0.75); transition: transform 0.15s;
+}
+.progress:hover .progress-fill::after, .progress.scrubbing .progress-fill::after { transform: scale(1.1); }
+.progress { touch-action: none; }
+
+/* video load error message */
+.video-error {
+  position: absolute; inset: 0; z-index: 4; display: none;
+  align-items: center; justify-content: center; text-align: center;
+  padding: 40px 80px; white-space: pre-line;
+  background: rgba(10, 10, 14, 0.88);
+  font-size: 16px; line-height: 1.55; color: #ffd3ea;
+}
+.video-frame.error .video-error { display: flex; }
+.video-frame.error .play-overlay { display: none; }
 .video-info {
   margin-top: 16px; padding: 14px 4px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
