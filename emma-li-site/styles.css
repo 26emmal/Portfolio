@@ -17,20 +17,20 @@
 
   /* ---------- TITLE FONT — keep ONE block active, comment out the others ---------- */
 
-  /* Option A: Doto (dot-matrix, matches the LED flourishes) */
+  /* Option A: Doto (dot-matrix, matches the LED flourishes) 
   --title-font: 'Doto', monospace;
   --title-size: 136px;
   --title-weight: 900;
   --title-spacing: -0.04em;
   --title-word: -0.25em;   /* space between EMMA and LI */
 
-  /* Option B: Handjet (pixel/LED display)
+  /* Option B: Handjet (pixel/LED display)*/
   --title-font: 'Handjet', monospace;
   --title-size: 150px;
   --title-weight: 700;
   --title-spacing: 0.06em;
   --title-word: 0.1em;
-  */
+  
 
   /* Option C: Montserrat (the original clean, bold sans)
   --title-font: 'Montserrat', 'Arial Black', sans-serif;
@@ -262,7 +262,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 /* ---------- View 1: video ---------- */
-.view-video { padding: 26px 28px 22px; }
+.view-video { padding: 22px 28px 22px; }
 .video-frame {
   position: relative; width: 100%; aspect-ratio: 16 / 9; flex: 0 0 auto;
   border-radius: 8px; overflow: hidden; background: #000;
@@ -287,7 +287,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .video-frame.playing:hover .play-overlay { opacity: 0.0; }
 
 .progress-row {
-  margin-top: 18px;
+  margin-top: 12px;
   display: flex; align-items: center; gap: 14px;
   font-size: 15px; color: var(--cyan); font-variant-numeric: tabular-nums;
 }
@@ -324,11 +324,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .video-frame.error .video-error { display: flex; }
 .video-frame.error .play-overlay { display: none; }
 .video-info {
-  margin-top: 16px; padding: 14px 4px 0;
+  margin-top: 10px; padding: 10px 4px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 .video-info h2 { font-size: 25px; font-weight: 700; letter-spacing: -0.01em; }
 .video-info p  { margin-top: 5px; font-size: 15px; color: var(--text-dim); }
+.video-info .video-tools { margin-top: 3px; font-size: 16px; font-weight: 500; color: var(--text); }  /* white tools line */
+.video-info .video-tools[hidden] { display: none; }
 
 /* ---------- View 2: Cover Flow ---------- */
 .coverflow {
@@ -381,10 +383,38 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .spot-art { height: 100%; flex: 0 0 auto; }
 .spot-art .ph { width: 100%; height: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
 .spot-art .ph img { object-fit: contain; background: #000; }
-.spot-text { flex: 1; min-width: 0; padding-top: 20px; display: flex; flex-direction: column; justify-content: space-between; }
-.spot-assignment, .spot-date { font-size: 28px; font-weight: 600; color: var(--cyan); line-height: 1.2; }
-.spot-title { font-size: 44px; font-weight: 700; color: var(--cyan); line-height: 1.1; margin: 2px 0;
-  text-shadow: 0 0 12px rgba(94, 230, 245, 0.35); }
-.spot-desc  { font-size: 19px; line-height: 1.65; color: var(--text); }
+.spot-text {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; justify-content: center;   /* block sits at the middle height of the art */
+  padding-top: 44px;                                                 /* nudges the block a little below center */
+}
+.spot-type {
+  font-size: 15px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cyan); opacity: 0.85; margin-bottom: 8px;
+}
+.spot-type[hidden] { display: none; }
+.spot-title {
+  font-size: 52px; font-weight: 700; line-height: 1.05; letter-spacing: -0.01em;
+  color: var(--cyan); text-shadow: 0 0 14px rgba(94, 230, 245, 0.35);
+}
+.spot-desc {
+  margin-top: 16px;
+  font-size: 17px; line-height: 1.65; color: #c9c9d1; max-width: 34em;
+}
+/* DATE / TOOLS rows */
+.spot-meta {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 24px;
+  margin: 26px 0 0; max-width: 34em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.spot-meta dt, .spot-meta dd {
+  margin: 0; padding: 7px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.spot-meta dt {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cyan); opacity: 0.85; padding-top: 9px;
+}
+.spot-meta dd { font-size: 15px; font-weight: 500; color: var(--text); }
 /* video placeholder: keep the label clear of the play button */
 .ph.video-ph.missing[data-label]::after { align-items: flex-end; padding-bottom: 40px; }

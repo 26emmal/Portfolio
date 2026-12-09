@@ -108,6 +108,7 @@
 
           <div class="video-info">
             <h2 id="video-title">Video title</h2>
+            <p class="video-tools" id="video-tools"></p>   <!-- e.g. "After Effects" (set in content.js) -->
             <p id="video-blurb">short blurb</p>
           </div>
         </div>
@@ -129,13 +130,12 @@
           </button>
           <div class="spot-body">
             <div class="spot-art" id="spot-art"></div>
-            <div class="spot-text">
-              <div>
-                <div class="spot-assignment" id="spot-assignment"></div>
-                <div class="spot-title" id="spot-title"></div>
-                <div class="spot-date" id="spot-date"></div>
-              </div>
+            <div class="spot-text">                         <!-- centered beside the artwork -->
+              <div class="spot-type" id="spot-type"></div>   <!-- assignment type, small teal caps -->
+              <div class="spot-title" id="spot-title"></div>
               <p class="spot-desc" id="spot-desc"></p>
+              <!-- DATE / TOOLS rows (filled from content.js) -->
+              <dl class="spot-meta" id="spot-meta"></dl>
             </div>
           </div>
         </div>

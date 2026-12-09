@@ -12,8 +12,9 @@
 const VIDEOS = [
   {
     menuLabel: "Audiovisual Poem",                                  // text in the iPod menu
-    title:     "Audiovisual Poem",                                  // big title under the player
-    blurb:     "short blurb about the project · tools · runtime",
+    title:  "Audiovisual Poem",
+      tools:  "After Effects · Nov 2026",
+      blurb:  "A video about my relationship with art throughout different stages of my life",        
     video:     "assets/videos/audiovispoem.mp4",          // ← YOUR VIDEO (.mp4, H.264 works everywhere)
     poster:    "assets/posters/video1-poster.jpg",  // ← still frame shown before play (16:9, ~1920×1080)
     thumb:     "assets/thumbs/video1-thumb.jpg",    // ← tiny menu thumbnail (crop tight! ~330×200)
@@ -21,7 +22,8 @@ const VIDEOS = [
   {
     menuLabel: "Title Sequence",
     title:     "Title Sequence",
-    blurb:     "short blurb about the project · tools · runtime",
+     tools:  "After Effects · Nov 2026",
+      blurb:  "An opening sequence to a documentary about me. I included my love for music and frutiger metro aesthetics.",  
     video:     "assets/videos/titleseq.mp4",          // ← YOUR VIDEO
     poster:    "assets/posters/video2-poster.jpg",  // ← still frame
     thumb:     "assets/thumbs/video2-thumb.jpg",    // ← tiny menu thumbnail
@@ -45,24 +47,27 @@ const ARTWORK = [
     aspect:      "2/3",
     assignment:  "Book Cover Redesign",
     title:       "The Great Gatsby",
-    date:        "month 2026",
-    description: "description blah blah description description blah blah description description blah blah description description blah blah description.",
+    date:        "September 2026",
+    tools:       "Photoshop, Procreate",
+    description: "In this redesign, I tried to capture both the book's glamorous setting and its darker undertones, featuring thematic elements such as color and hinting at Gatsby's loneliness and isolation.",
   },
   {
     image:       "assets/artwork/severance.jpg", // ← YOUR MOVIE POSTER
     aspect:      "2/3",
-    assignment:  "Movie Poster Redesign",
+    assignment:  "Movie Poster Design",
     title:       "Severance",
-    date:        "month 2026",
-    description: "description blah blah description description blah blah description description blah blah description description blah blah description.",
+    date:        "October 2026",
+    tools:       "Illustrator",
+    description: "With this poster, I aimed to highlight the split consciousness element of the show's premise. I used the show's signature colors of blue and green. I allude to the show's visual imagery with the rows of numbers behind the figure.",
   },
   {
     image:       "assets/artwork/tshirt.jpg",       // ← YOUR T-SHIRT DESIGN / MOCKUP
     aspect:      "4/5",
     assignment:  "T-Shirt Design",
     title:       "Patchwork of Stars",
-    date:        "month 2026",
-    description: "description blah blah description description blah blah description description blah blah description description blah blah description.",
+    date:        "October 2026",
+    tools:       "white T-shirt, acrylic paint pen, scissors",
+    description: "For this t-shirt, I utilized both illustration and shape to create a flow of movement, drawing the viewer's eye towards the middle of the shirt in a patchwork of colorful stars. Beyond simply drawing with the paint pens, I also used techniques like smudging for textural variety.",
   },
 ];
 

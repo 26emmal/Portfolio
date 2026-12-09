@@ -71,6 +71,8 @@ function loadVideo(i) {
   videoPh.classList.add("missing");
   videoPh.dataset.label = `Add your video:\n${v.video}\n\nand its poster frame:\n${v.poster}`;
   $("#video-title").textContent = v.title;
+  $("#video-tools").textContent = v.tools || "";        // optional line under the title
+  $("#video-tools").hidden = !v.tools;
   $("#video-blurb").textContent = v.blurb;
   setProgress(0);
   tCur.textContent = fmt(0);
@@ -82,7 +84,7 @@ function loadVideo(i) {
   p.onload = () => { if (loadedVideo === i) videoPh.classList.add("hidden"); };
   p.src = v.poster;
 
-  video.src = v.video;
+  video.src = blobUrls[i] || v.video;            // reuse the in-memory copy if we already made one
   video.load();
 }
 
@@ -98,16 +100,53 @@ video.addEventListener("play",  () => frame.classList.add("playing"));
 video.addEventListener("pause", () => frame.classList.remove("playing"));
 video.addEventListener("ended", () => frame.classList.remove("playing"));
 
-// If the video file can't load, say so on screen (and in the browser console)
+// If a video can't load directly (some preview servers can't stream video in
+// chunks), download the whole file once, keep it in memory, and play from that.
+// The downloaded copy is remembered, so coming back to a video always works.
+const blobUrls = {};        // video index -> in-memory copy (blob: URL)
+const blobFetches = {};     // video index -> download in progress
+const ERR_TEXT = {
+  1: "loading was interrupted",
+  2: "a network/server error stopped the download",
+  3: "the browser couldn't decode it (codec problem)",
+  4: "the file wasn't found, or the server sent it in a way the browser can't use",
+};
+function fetchVideoBlob(i) {
+  if (!blobFetches[i]) {
+    const url = VIDEOS[i].video;
+    blobFetches[i] = fetch(url)
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); })
+      .then(blob => (blobUrls[i] = URL.createObjectURL(blob.type ? blob : new Blob([blob], { type: "video/mp4" }))))
+      .catch(err => { delete blobFetches[i]; throw err; });   // allow a retry next time
+  }
+  return blobFetches[i];
+}
 function showVideoError() {
-  const v = VIDEOS[loadedVideo];
+  const i = loadedVideo, v = VIDEOS[i];
   if (!v) return;
+  const code = video.error ? video.error.code : 0;
+  const alreadyFromMemory = video.currentSrc.startsWith("blob:");
+  if (alreadyFromMemory) { reportVideoError(v, code, video.error && video.error.message); return; }
+
+  videoErr.textContent = "Loading video…";
+  frame.classList.add("error");
+  fetchVideoBlob(i)
+    .then(blobUrl => {
+      if (loadedVideo !== i) return;              // you switched away; it's cached for next time
+      frame.classList.remove("error");
+      video.src = blobUrl;
+      video.load();
+    })
+    .catch(err => { if (loadedVideo === i) reportVideoError(v, code, String(err)); });
+}
+function reportVideoError(v, code, detail) {
   frame.classList.add("error");
   videoErr.textContent =
     `This video couldn't load:\n${v.video}\n\n` +
-    `Check that the file name matches EXACTLY (capital letters count, and .mp4 vs .MP4 vs .mov), ` +
-    `that it's an H.264 .mp4, and that it actually uploaded (GitHub's website upload limit is 25 MB per file).`;
-  console.warn("Video failed to load:", v.video, video.error);
+    `Reason: ${ERR_TEXT[code] || "unknown"}${detail ? " (" + detail + ")" : ""}\n\n` +
+    `If the file plays when dragged into Chrome, try opening the site a different way ` +
+    `(your published GitHub Pages link, or a different local preview) — some preview servers can't serve large videos.`;
+  console.warn("Video failed to load:", v.video, "code", code, detail, video.error);
 }
 video.addEventListener("error", showVideoError);
 
@@ -198,10 +237,20 @@ function fillSpot() {
   holder.innerHTML = "";
   holder.style.aspectRatio = String(parseAspect(art.aspect));
   holder.appendChild(mediaBox(art.image, `Add your artwork:\n${art.image}`));
-  $("#spot-assignment").textContent = art.assignment;
+  $("#spot-type").textContent = art.assignment || "";
+  $("#spot-type").hidden = !art.assignment;
   $("#spot-title").textContent = art.title;
-  $("#spot-date").textContent = art.date;
   $("#spot-desc").textContent = art.description;
+
+  // DATE / TOOLS rows — only rows that have something in them
+  const meta = $("#spot-meta");
+  meta.innerHTML = "";
+  [["Date", art.date], ["Tools", art.tools]].forEach(([label, value]) => {
+    if (!value) return;
+    const dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = label; dd.textContent = value;
+    meta.append(dt, dd);
+  });
 }
 function openSpot()  { state.spot = true;  render(); }
 function closeSpot() { state.spot = false; render(); }
@@ -416,7 +465,7 @@ function drawFlourish() {
   o.setTransform(1 / DOT_GAP, 0, 0, 1 / DOT_GAP, -vl / DOT_GAP, -vt / DOT_GAP);
   o.fillStyle = o.strokeStyle = "#fff";
   VINES.forEach((v, i) => vine(o, { ...v, x: edge[v.ax] + (v.ax === "right" ? -v.x : v.x),
-                                     y: edge[v.ay] + v.y }, 2, seeded(101 + i * 17)));   
+                                     y: edge[v.ay] + v.y }, 2, seeded(101 + i * 17)));   // each vine has its own randomness
   dotArc(o, vl + 70, vt + 330, 58, 110, 250, 11, 6, 2.5);          // dotted trail, left edge
 
   // 2) turn each pixel into a dot
